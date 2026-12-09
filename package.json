@@ -2,8 +2,9 @@
   "name": "patient-health-monitoring-ui",
   "version": "1.0.0",
   "description": "Neo-brutalist Patient Health Monitoring UI with .env-backed Admin auth and Google Apps Script sync",
+  "main": "server.js",
   "scripts": {
-    "start": "node local-server.js"
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=18.0.0"

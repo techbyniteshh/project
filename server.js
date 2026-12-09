@@ -201,7 +201,7 @@ async function handleRequest(req, res) {
     setSecurityHeaders(res);
     const reqUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
-    if (reqUrl.pathname === "/api") {
+    if (reqUrl.pathname === "/api" || reqUrl.pathname === "/api/index") {
       return await handleApi(req, res);
     }
 
@@ -217,8 +217,12 @@ async function handleRequest(req, res) {
       return res.end("Forbidden");
     }
 
-    const fullPath = path.join(ROOT_DIR, safePath);
-    if (!fullPath.startsWith(ROOT_DIR) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+    const candidates = [path.join(ROOT_DIR, safePath), path.join(process.cwd(), safePath)];
+    const fullPath = candidates.find((p) => {
+      const base = p.startsWith(ROOT_DIR) ? ROOT_DIR : process.cwd();
+      return p.startsWith(base) && fs.existsSync(p) && !fs.statSync(p).isDirectory();
+    });
+    if (!fullPath) {
       res.writeHead(404);
       return res.end("Not Found");
     }
