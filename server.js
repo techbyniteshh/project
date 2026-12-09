@@ -196,7 +196,7 @@ async function handleApi(req, res) {
   return sendJson(res, 405, { ok: false, message: "Method not allowed" });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   try {
     setSecurityHeaders(res);
     const reqUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
@@ -229,7 +229,9 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     sendJson(res, 500, { ok: false, message: err.message });
   }
-});
+}
+
+const server = http.createServer(handleRequest);
 
 if (require.main === module) {
   server.listen(PORT, () => {
@@ -238,4 +240,5 @@ if (require.main === module) {
   });
 }
 
-module.exports = { handleApi };
+handleRequest.handleApi = handleApi;
+module.exports = handleRequest;
