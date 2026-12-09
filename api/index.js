@@ -1,4 +1,4 @@
-const { handleApi } = require("../server");
+const { handleApi } = require("../local-server");
 
 module.exports = async (req, res) => {
   try {
