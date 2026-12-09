@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Patient Health Monitoring System</title>
+    <link rel="stylesheet" href="assets/styles/signup.css">
+</head>
+
+<body>
+    <main>
+        <section class="auth-section">
+            <div class="left-display-image">
+                <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Healthcare monitoring illustration">
+            </div>
+            <div class="signup-form">
+                <h1>Create Account</h1>
+                <form id="signupForm">
+                    <label for="FullName">Full Name:</label>
+                    <input type="text" name="FullName" id="FullName" placeholder="Enter full name" autocomplete="name"
+                        required>
+
+                    <label for="Mail">E-Mail:</label>
+                    <input type="email" name="Mail" id="Mail" placeholder="Enter email address" autocomplete="email"
+                        required>
+
+                    <label for="Role">Account Type:</label>
+                    <select name="Role" id="Role" required>
+                        <option value="" disabled selected>Select role</option>
+                        <option value="patient">Patient</option>
+                        <option value="doctor">Doctor</option>
+                    </select>
+
+                    <label for="Password">Password:</label>
+                    <input type="password" name="Password" id="Password"
+                        placeholder="Create a password (min. 8 characters)" minlength="8" autocomplete="new-password"
+                        required>
+
+                    <label for="confirmation">Confirm Password:</label>
+                    <input type="password" name="confirmation" id="confirmation" placeholder="Re-enter password"
+                        minlength="8" autocomplete="new-password" required>
+
+                    <p id="signupFeedback" style="font-weight:700; color:#d90429;"></p>
+                    <button type="submit">SIGN UP</button>
+                </form>
+                <p style="margin-top:1rem; font-weight:700;">
+                    Already have an account? <a href="logIN.html" style="text-decoration:underline;">Log In</a>
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="assets/js/captcha.js"></script>
+    <script src="assets/js/api-client.js"></script>
+    <script src="assets/js/inspection-guard.js"></script>
+    <script>
+        document.getElementById("signupForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const feedback = document.getElementById("signupFeedback");
+            feedback.textContent = "";
+
+            const fullName = document.getElementById("FullName").value.trim();
+            const email = document.getElementById("Mail").value.trim();
+            const role = document.getElementById("Role").value;
+            const password = document.getElementById("Password").value;
+            const confirmation = document.getElementById("confirmation").value;
+
+            if (password !== confirmation) {
+                feedback.textContent = "Passwords do not match.";
+                return;
+            }
+
+            try {
+                await ApiClient.post("signup", { fullName, email, role, password });
+                window.location.href = "logIN.html";
+            } catch (err) {
+                feedback.textContent = err.message || "Sign up failed. Check your backend/Apps Script URL.";
+            }
+        });
+    </script>
+</body>
+
+</html>

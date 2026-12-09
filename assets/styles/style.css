@@ -1,0 +1,401 @@
+*{
+    margin:0;
+    padding:0;
+}/* ==========================================================================
+   NEO-BRUTALIST STYLESHEET — PATIENT HEALTH MONITORING SYSTEM
+   ========================================================================== */
+
+:root {
+    --bg-canvas: #f4f1ea;
+    --bg-surface: #ffffff;
+    --ink: #0a0a0a;
+    --accent-yellow: #ffd60a;
+    --accent-mint: #6ef3a5;
+    --accent-coral: #ff6b6b;
+    --accent-sky: #7cc6fe;
+    --accent-lilac: #c792ea;
+
+    --border-width: 3px;
+    --border-thick: 4px;
+    --shadow-sm: 4px 4px 0px #0a0a0a;
+    --shadow-md: 6px 6px 0px #0a0a0a;
+    --shadow-lg: 10px 10px 0px #0a0a0a;
+    --radius: 0px;
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(#0a0a0a 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: "Space Grotesk", "Arial Black", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+}
+
+/* ==========================================================================
+   HEADER & NAVBAR
+   ========================================================================== */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--accent-yellow);
+    border-bottom: var(--border-thick) solid var(--ink);
+}
+
+.navbar {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.logo img {
+    height: 44px;
+    width: auto;
+    border: var(--border-width) solid var(--ink);
+    background-color: var(--bg-surface);
+    padding: 4px;
+    box-shadow: var(--shadow-sm);
+}
+
+.links {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.links li a {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    background-color: var(--bg-surface);
+    border: var(--border-width) solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.links li a:hover,
+.links li a:focus-visible {
+    background-color: var(--accent-mint);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-md);
+    outline: none;
+}
+
+.links li a:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0px var(--ink);
+}
+
+/* Highlight Log In & Sign Up buttons */
+.links li:nth-last-child(2) a {
+    background-color: var(--accent-sky);
+}
+
+.links li:last-child a {
+    background-color: var(--accent-coral);
+    color: var(--ink);
+}
+
+/* ==========================================================================
+   MAIN SECTIONS
+   ========================================================================== */
+
+main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+}
+
+section {
+    background-color: var(--bg-surface);
+    border: var(--border-thick) solid var(--ink);
+    box-shadow: var(--shadow-lg);
+    padding: 2rem;
+}
+
+/* Hero Section */
+.hero {
+    background-color: var(--accent-sky);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.08;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    background-color: var(--bg-surface);
+    border: var(--border-thick) solid var(--ink);
+    box-shadow: var(--shadow-md);
+    padding: 1.25rem 1.5rem;
+}
+
+.showcase-image {
+    border: var(--border-thick) solid var(--ink);
+    box-shadow: var(--shadow-md);
+    background-color: var(--bg-canvas);
+    overflow: hidden;
+}
+
+.showcase-image img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+/* ==========================================================================
+   SYSTEM ARCHITECTURE & CARDS
+   ========================================================================== */
+
+.architecture > h2 {
+    display: inline-block;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    background-color: var(--accent-mint);
+    border: var(--border-width) solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    padding: 0.45rem 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.working {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.card {
+    background-color: var(--bg-canvas);
+    border: var(--border-thick) solid var(--ink);
+    box-shadow: var(--shadow-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card:nth-child(1) {
+    background-color: #fff3b0;
+}
+
+.card:nth-child(2) {
+    background-color: #caffbf;
+}
+
+.card:nth-child(3) {
+    background-color: #bde0fe;
+}
+
+.card:nth-child(4) {
+    background-color: #ffc6ff;
+}
+
+.card h3 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    border-bottom: var(--border-width) solid var(--ink);
+    padding-bottom: 0.5rem;
+}
+
+.card p {
+    font-size: 0.98rem;
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   OBJECTIVE SECTION (PROBLEM & SOLUTION)
+   ========================================================================== */
+
+.objective {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.75rem;
+    background-color: var(--bg-canvas);
+}
+
+.problem,
+.solution {
+    border: var(--border-thick) solid var(--ink);
+    box-shadow: var(--shadow-md);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.problem {
+    background-color: var(--accent-coral);
+}
+
+.solution {
+    background-color: var(--accent-mint);
+}
+
+.problem h3,
+.solution h3 {
+    align-self: flex-start;
+    background-color: var(--ink);
+    color: var(--bg-surface);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.3rem 0.75rem;
+}
+
+.problem p,
+.solution p {
+    font-size: 1.1rem;
+    font-weight: 700;
+    background-color: var(--bg-surface);
+    border: var(--border-width) solid var(--ink);
+    padding: 1rem;
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+
+footer {
+    background-color: var(--ink);
+    color: var(--bg-surface);
+    border-top: var(--border-thick) solid var(--ink);
+    padding: 2.5rem 1.5rem;
+}
+
+footer > * {
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.social-links ul {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.social-links li a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--accent-yellow);
+    border: var(--border-width) solid var(--bg-surface);
+    box-shadow: 4px 4px 0px var(--accent-coral);
+    transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.social-links li a:hover {
+    background-color: var(--accent-mint);
+    transform: translate(-2px, -2px);
+}
+
+.social-links li a img {
+    width: 22px;
+    height: 22px;
+    filter: invert(1);
+}
+
+.showcase {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.showcase h3 {
+    display: inline-block;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background-color: var(--accent-lilac);
+    border: var(--border-width) solid var(--bg-surface);
+    padding: 0.45rem 1.25rem;
+    box-shadow: 5px 5px 0px var(--accent-yellow);
+}
+
+.ending {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #d4d4d4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    section {
+        padding: 1.35rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    main {
+        padding: 1.5rem 1rem 3rem;
+        gap: 2.25rem;
+    }
+}

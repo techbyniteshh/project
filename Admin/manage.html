@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Website | Admin Console</title>
+    <link rel="stylesheet" href="../assets/styles/style.css">
+    <link rel="stylesheet" href="../assets/styles/dashboard.css">
+    <link rel="stylesheet" href="../assets/styles/profile.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Patient Health Monitoring System Logo">
+                </a>
+            </div>
+            <ul class="links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="admin-dashboard.html">Admin Console</a></li>
+                <li><a href="manage.html" class="active">Manage Site</a></li>
+                <li><a href="admin.html" id="adminLogout">Lock / Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="profile-container">
+        <section class="profile-banner" style="background-color: var(--accent-mint);">
+            <div>
+                <h1>Manage Website Settings</h1>
+                <p>Change your Contact Form Email, Portal Name, Nurse Extension, and Clinical Thresholds live.</p>
+            </div>
+            <span class="role-pill" style="background-color: var(--accent-yellow);">SUPER ADMIN</span>
+        </section>
+
+        <div class="profile-grid">
+            <section class="profile-card">
+                <h2>Contact &amp; Portal Settings</h2>
+                <form id="settingsForm" class="profile-form">
+                    <div class="field">
+                        <label for="contactEmail">Contact Form Receiver Email</label>
+                        <input type="email" id="contactEmail" value="hello@techbynitesh.xyz" required>
+                    </div>
+                    <div class="field">
+                        <label for="portalName">Portal Title</label>
+                        <input type="text" id="portalName" value="PATIENT CARE PORTAL" required>
+                    </div>
+                    <div class="field">
+                        <label for="nurseExtension">Nurse Station Extension</label>
+                        <input type="text" id="nurseExtension" value="#402" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="tempMax">Max Temp (°C)</label>
+                            <input type="number" step="0.1" id="tempMax" value="38.0" required>
+                        </div>
+                        <div class="field">
+                            <label for="spo2Min">Min SpO2 (%)</label>
+                            <input type="number" id="spo2Min" value="92" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="bpmMin">Min BPM</label>
+                            <input type="number" id="bpmMin" value="50" required>
+                        </div>
+                        <div class="field">
+                            <label for="bpmMax">Max BPM</label>
+                            <input type="number" id="bpmMax" value="120" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-brutal">Save Website Settings</button>
+                    <p id="settingsFeedback" class="status-msg"></p>
+                </form>
+            </section>
+
+            <section class="profile-card yellow-card">
+                <h2>Quick Info</h2>
+                <p style="font-weight:700;">
+                    All messages submitted on <strong>Contact Me</strong> go directly to the <strong>Contact Form Receiver Email</strong> set on the left.
+                </p>
+                <p style="font-weight:700;">
+                    Default email is set to <code>hello@techbynitesh.xyz</code>. You can change it anytime here and click <strong>Save Website Settings</strong>—no code edits needed!
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <script src="../assets/js/api-client.js"></script>
+    <script>
+        (function () {
+            const token = sessionStorage.getItem("phms_admin_token");
+            if (!token) {
+                window.location.href = "admin.html";
+                return;
+            }
+
+            const keys = ["contactEmail", "portalName", "nurseExtension", "tempMax", "spo2Min", "bpmMin", "bpmMax"];
+
+            async function loadSettings() {
+                try {
+                    const res = await ApiClient.post("getSettings", { token });
+                    if (res && res.settings) {
+                        keys.forEach((k) => {
+                            if (res.settings[k] !== undefined) {
+                                document.getElementById(k).value = res.settings[k];
+                            }
+                        });
+                    }
+                } catch (err) {
+                    document.getElementById("settingsFeedback").textContent = "Load warning: " + err.message;
+                }
+            }
+
+            document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const feedback = document.getElementById("settingsFeedback");
+                const payload = { token };
+                keys.forEach((k) => {
+                    payload[k] = document.getElementById(k).value.trim();
+                });
+
+                try {
+                    await ApiClient.post("updateSettings", payload);
+                    feedback.textContent = "Website settings saved to Google Sheets!";
+                } catch (err) {
+                    feedback.textContent = "Save failed: " + err.message;
+                }
+            });
+
+            document.getElementById("adminLogout").addEventListener("click", () => {
+                sessionStorage.removeItem("phms_admin_token");
+                sessionStorage.removeItem("phms_admin_email");
+            });
+
+            loadSettings();
+        })();
+    </script>
+</body>
+</html>

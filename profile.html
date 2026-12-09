@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Patient Health Monitoring System</title>
+    <link rel="stylesheet" href="assets/styles/style.css">
+    <link rel="stylesheet" href="assets/styles/dashboard.css">
+    <link rel="stylesheet" href="assets/styles/profile.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Patient Health Monitoring System Logo">
+                </a>
+            </div>
+            <ul class="links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">My Vitals</a></li>
+                <li><a href="profile.html" class="active">Profile</a></li>
+                <li><a href="about.html">About Me</a></li>
+                <li><a href="contact.html">Contact Me</a></li>
+                <li><a href="logIN.html" id="logoutLink">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="profile-container">
+        <section class="profile-banner">
+            <div class="profile-banner-left">
+                <div class="avatar-badge" id="avatarInitials">PT</div>
+                <div>
+                    <h1 id="profileHeading">Patient Profile</h1>
+                    <p>Device ID: <strong id="bannerDevice">ESP32_PHMS_V1</strong> &bull; Room: <strong id="bannerRoom">Room 104</strong></p>
+                </div>
+            </div>
+            <span class="role-pill" id="profileRole">PATIENT</span>
+        </section>
+
+        <div class="profile-grid">
+            <section class="profile-card">
+                <h2>Personal &amp; Medical Details</h2>
+                <form id="profileForm" class="profile-form">
+                    <div class="field">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" placeholder="e.g., Nitesh Chaurasiya" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" readonly>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" min="1" max="120" placeholder="24">
+                        </div>
+                        <div class="field">
+                            <label for="bloodGroup">Blood Group</label>
+                            <select id="bloodGroup">
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="room">Room Number</label>
+                            <input type="text" id="room" value="Room 104" required>
+                        </div>
+                        <div class="field">
+                            <label for="deviceId">Sensor Device ID</label>
+                            <input type="text" id="deviceId" value="ESP32_PHMS_V1" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="emergencyContact">Emergency Contact (Name &amp; Phone)</label>
+                        <input type="text" id="emergencyContact" placeholder="e.g., Guardian - +91 98XXXXXXXX">
+                    </div>
+                    <button type="submit" class="btn-brutal">Save Profile</button>
+                    <p id="profileFeedback" class="status-msg"></p>
+                </form>
+            </section>
+
+            <section class="profile-card yellow-card">
+                <h2>My Secret Device Key</h2>
+                <p style="font-weight:700;">Share this secret key with your machine operator / admin so live sensor readings appear only on your dashboard.</p>
+                <div class="field">
+                    <label for="secretKeyInput">Secret Key (ApiKey)</label>
+                    <input type="text" id="secretKeyInput" readonly>
+                </div>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <button type="button" id="copyKeyBtn" class="btn-brutal">Copy Secret Key</button>
+                    <button type="button" id="regenKeyBtn" class="btn-brutal coral">Regenerate Key</button>
+                </div>
+                <p id="keyFeedback" class="status-msg"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="showcase">
+            <h3>PATIENT CARE PORTAL</h3>
+        </div>
+        <p class="ending">&copy; 2026 Patient Health Monitoring System</p>
+    </footer>
+
+    <script src="assets/js/api-client.js"></script>
+    <script>
+        (function () {
+            const fields = ["fullName", "email", "age", "bloodGroup", "room", "deviceId", "emergencyContact"];
+            let savedUser = JSON.parse(localStorage.getItem("phms_user") || "{}");
+
+            if (!savedUser.apiKey) {
+                window.location.href = "logIN.html";
+                return;
+            }
+
+            function populate(data) {
+                fields.forEach((id) => {
+                    if (data[id] !== undefined && data[id] !== "") {
+                        document.getElementById(id).value = data[id];
+                    }
+                });
+                const name = data.fullName || "Patient";
+                document.getElementById("profileHeading").textContent = name;
+                document.getElementById("bannerRoom").textContent = data.room || "Room 104";
+                document.getElementById("bannerDevice").textContent = data.deviceId || "ESP32_PHMS_V1";
+                document.getElementById("profileRole").textContent = (data.role || "PATIENT").toUpperCase();
+                document.getElementById("secretKeyInput").value = data.apiKey || "";
+                document.getElementById("avatarInitials").textContent = name
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0])
+                    .join("")
+                    .toUpperCase() || "PT";
+            }
+
+            populate(savedUser);
+
+            if (savedUser.email) {
+                ApiClient.get("profile", { email: savedUser.email })
+                    .then((res) => {
+                        if (res && res.profile) {
+                            savedUser = { ...savedUser, ...res.profile };
+                            localStorage.setItem("phms_user", JSON.stringify(savedUser));
+                            populate(savedUser);
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            document.getElementById("profileForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const feedback = document.getElementById("profileFeedback");
+                const payload = { ...savedUser };
+                fields.forEach((id) => {
+                    payload[id] = document.getElementById(id).value.trim();
+                });
+
+                try {
+                    await ApiClient.post("profile", payload);
+                    savedUser = payload;
+                    localStorage.setItem("phms_user", JSON.stringify(savedUser));
+                    populate(savedUser);
+                    feedback.textContent = "Profile saved!";
+                } catch (err) {
+                    feedback.textContent = "Save failed: " + err.message;
+                }
+            });
+
+            document.getElementById("copyKeyBtn").addEventListener("click", () => {
+                navigator.clipboard.writeText(savedUser.apiKey || "");
+                document.getElementById("keyFeedback").textContent = "Secret Key copied to clipboard!";
+            });
+
+            document.getElementById("regenKeyBtn").addEventListener("click", async () => {
+                const keyFeedback = document.getElementById("keyFeedback");
+                try {
+                    const res = await ApiClient.post("regenerateKey", {
+                        email: savedUser.email,
+                        apiKey: savedUser.apiKey
+                    });
+                    savedUser.apiKey = res.apiKey;
+                    localStorage.setItem("phms_user", JSON.stringify(savedUser));
+                    populate(savedUser);
+                    keyFeedback.textContent = "New Secret Key generated! Update Python bridge.";
+                } catch (err) {
+                    keyFeedback.textContent = "Error: " + err.message;
+                }
+            });
+
+            document.getElementById("logoutLink").addEventListener("click", () => {
+                localStorage.removeItem("phms_user");
+            });
+        })();
+    </script>
+</body>
+</html>

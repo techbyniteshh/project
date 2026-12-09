@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Health Dashboard | Patient Room Monitoring System</title>
+    <link rel="stylesheet" href="assets/styles/style.css">
+    <link rel="stylesheet" href="assets/styles/dashboard.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Patient Health Monitoring System Logo">
+                </a>
+            </div>
+            <ul class="links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html" class="active">My Vitals</a></li>
+                <li><a href="profile.html">Profile</a></li>
+                <li><a href="about.html">About Me</a></li>
+                <li><a href="contact.html">Contact Me</a></li>
+                <li><a href="logIN.html" id="logoutLink">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Patient Welcome Banner -->
+        <section class="patient-banner">
+            <div class="patient-info">
+                <h1>My Live Health Vitals</h1>
+                <p>
+                    Patient: <strong id="patient-name">Patient</strong> &bull;
+                    <strong id="patient-room">Room 104</strong>
+                </p>
+                <p style="margin-top:0.5rem;">
+                    Secret Key: <code id="user-api-key" style="background:#fff; border:2px solid #0a0a0a; padding:2px 6px;">---</code>
+                    <button type="button" id="copyKeyBtn" style="margin-left:6px; padding:2px 8px; border:2px solid #0a0a0a; background:#ffd60a; font-weight:800; cursor:pointer;">COPY</button>
+                </p>
+            </div>
+            <span class="connection-badge" id="connection-status">● Waiting for Sensor</span>
+        </section>
+
+        <!-- Live Vitals Grid (isolated per logged-in user's Secret Key) -->
+        <div class="vitals-grid">
+            <section class="card bpm">
+                <h3>Heart Rate (BPM)</h3>
+                <p class="vital-value"><span id="bpm-value">--</span> <small>BPM</small></p>
+                <span class="vital-status normal" id="bpm-status">Waiting</span>
+            </section>
+
+            <section class="card temperature">
+                <h3>Body Temperature</h3>
+                <p class="vital-value"><span id="temp-value">--</span> <small>°C</small></p>
+                <span class="vital-status normal" id="temp-status">Waiting</span>
+            </section>
+
+            <section class="card oximeter">
+                <h3>Oxygen Level (SpO2)</h3>
+                <p class="vital-value"><span id="spo2-value">--</span> <small>%</small></p>
+                <span class="vital-status normal" id="spo2-status">Waiting</span>
+            </section>
+        </div>
+
+        <!-- Ask Doctor & Nurse Call Section -->
+        <div class="support-grid">
+            <section class="doctor-box">
+                <h3>Ask Your Doctor</h3>
+                <form id="doctorQueryForm">
+                    <label for="symptom">How are you feeling?</label>
+                    <input type="text" id="symptom" name="symptom" placeholder="e.g., Mild headache, feeling dizzy" required>
+
+                    <label for="query">Message for Doctor</label>
+                    <textarea id="query" name="query" rows="3" placeholder="Write your question or symptoms here..." required></textarea>
+
+                    <button type="submit" class="btn-primary">Send Message</button>
+                    <p id="queryFeedback" style="font-weight:700; margin-top:0.5rem;"></p>
+                </form>
+            </section>
+
+            <section class="help-box">
+                <h3>Need Immediate Help?</h3>
+                <p>If you feel uncomfortable, short of breath, or see a red warning on your vitals, alert the nurse station right away.</p>
+                <div class="nurse-info">
+                    <strong>Nurse Station Extension:</strong> #402
+                </div>
+                <button type="button" class="btn-danger" id="emergencyBtn">Call Nurse Now</button>
+                <p id="emergencyFeedback" style="font-weight:700; margin-top:0.5rem;"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="showcase">
+            <h3>PATIENT CARE PORTAL</h3>
+        </div>
+        <p class="ending">&copy; 2026 Patient Health Monitoring System</p>
+    </footer>
+
+    <script src="assets/js/api-client.js"></script>
+    <script>
+        (function () {
+            const user = JSON.parse(localStorage.getItem("phms_user") || "{}");
+            if (!user.apiKey) {
+                window.location.href = "logIN.html";
+                return;
+            }
+
+            document.getElementById("patient-name").textContent = user.fullName || user.email || "Patient";
+            document.getElementById("patient-room").textContent = user.room || "Room 104";
+            document.getElementById("user-api-key").textContent = user.apiKey;
+
+            document.getElementById("copyKeyBtn").addEventListener("click", () => {
+                navigator.clipboard.writeText(user.apiKey);
+                document.getElementById("copyKeyBtn").textContent = "COPIED!";
+                setTimeout(() => { document.getElementById("copyKeyBtn").textContent = "COPY"; }, 1200);
+            });
+
+            const bpmEl = document.getElementById("bpm-value");
+            const bpmStatusEl = document.getElementById("bpm-status");
+            const tempEl = document.getElementById("temp-value");
+            const tempStatusEl = document.getElementById("temp-status");
+            const spo2El = document.getElementById("spo2-value");
+            const spo2StatusEl = document.getElementById("spo2-status");
+            const connBadge = document.getElementById("connection-status");
+
+            function setStatus(el, isCritical, okText, alertText) {
+                el.textContent = isCritical ? alertText : okText;
+                el.classList.toggle("critical", isCritical);
+                el.classList.toggle("normal", !isCritical);
+            }
+
+            async function fetchVitals() {
+                try {
+                    const res = await ApiClient.post("getUserVitals", { apiKey: user.apiKey });
+                    const data = res && res.vitals;
+                    if (!data) {
+                        connBadge.textContent = "● Waiting for Sensor";
+                        connBadge.classList.remove("offline");
+                        return;
+                    }
+
+                    const temp = Number(data.temp ?? 0);
+                    const bpm = Number(data.bpm ?? 0);
+                    const spo2 = Number(data.spo2 ?? 0);
+
+                    tempEl.textContent = temp.toFixed(1);
+                    bpmEl.textContent = bpm;
+                    spo2El.textContent = spo2;
+
+                    setStatus(tempStatusEl, temp > 38.0, "Normal Range", "High Fever");
+                    setStatus(bpmStatusEl, bpm > 0 && (bpm < 50 || bpm > 120), "Normal Range", "Abnormal BPM");
+                    setStatus(spo2StatusEl, spo2 > 0 && spo2 < 92, "Healthy Level", "Low SpO2");
+
+                    connBadge.textContent = "● Sensor Live";
+                    connBadge.classList.remove("offline");
+                } catch (_err) {
+                    connBadge.textContent = "● Offline";
+                    connBadge.classList.add("offline");
+                }
+            }
+
+            document.getElementById("doctorQueryForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const feedback = document.getElementById("queryFeedback");
+                const symptom = document.getElementById("symptom").value.trim();
+                const message = document.getElementById("query").value.trim();
+
+                try {
+                    await ApiClient.post("query", {
+                        email: user.email,
+                        room: user.room || "Room 104",
+                        symptom,
+                        message
+                    });
+                    feedback.textContent = "Message sent to doctor!";
+                    e.target.reset();
+                } catch (err) {
+                    feedback.textContent = "Could not send: " + err.message;
+                }
+            });
+
+            document.getElementById("emergencyBtn").addEventListener("click", async () => {
+                const feedback = document.getElementById("emergencyFeedback");
+                try {
+                    await ApiClient.post("emergency", {
+                        email: user.email,
+                        room: user.room || "Room 104",
+                        temp: tempEl.textContent,
+                        bpm: bpmEl.textContent,
+                        spo2: spo2El.textContent
+                    });
+                    feedback.textContent = "ALERT SENT TO NURSE STATION (#402)!";
+                } catch (err) {
+                    feedback.textContent = "Emergency alert failed: " + err.message;
+                }
+            });
+
+            document.getElementById("logoutLink").addEventListener("click", () => {
+                localStorage.removeItem("phms_user");
+            });
+
+            fetchVitals();
+            setInterval(fetchVitals, 2500);
+        })();
+    </script>
+</body>
+</html>

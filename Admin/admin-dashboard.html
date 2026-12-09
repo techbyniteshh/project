@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Patient Health Monitoring System</title>
+    <link rel="stylesheet" href="../assets/styles/style.css">
+    <link rel="stylesheet" href="../assets/styles/dashboard.css">
+    <link rel="stylesheet" href="../assets/styles/profile.css">
+    <style>
+        .admin-table-wrap {
+            overflow-x: auto;
+            border: var(--border-thick) solid var(--ink);
+            box-shadow: var(--shadow-lg);
+            background-color: var(--bg-surface);
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+        .admin-table th, .admin-table td {
+            padding: 0.75rem 0.9rem;
+            border-bottom: var(--border-width) solid var(--ink);
+            border-right: var(--border-width) solid var(--ink);
+        }
+        .admin-table th {
+            background-color: var(--accent-yellow);
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+        .badge-alert {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border: 2px solid var(--ink);
+            font-size: 0.78rem;
+            font-weight: 900;
+            background-color: var(--accent-mint);
+        }
+        .badge-alert.critical {
+            background-color: var(--accent-coral);
+        }
+        .mini-btn {
+            padding: 0.25rem 0.55rem;
+            border: 2px solid var(--ink);
+            background-color: var(--accent-sky);
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 0.75rem;
+            cursor: pointer;
+            margin-right: 0.3rem;
+        }
+        .mini-btn.warn { background-color: var(--accent-yellow); }
+        .mini-btn.danger { background-color: var(--accent-coral); }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Patient Health Monitoring System Logo">
+                </a>
+            </div>
+            <ul class="links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="admin-dashboard.html" class="active">Admin Console</a></li>
+                <li><a href="manage.html">Manage Site</a></li>
+                <li><a href="admin.html" id="adminLogout">Lock / Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard-container">
+        <section class="patient-banner" style="background-color: var(--accent-yellow);">
+            <div class="patient-info">
+                <h1>Admin Control Center</h1>
+                <p>Signed in as: <strong id="adminEmailLabel">Admin</strong> &bull; Full Database &amp; Device Key Control</p>
+            </div>
+            <button type="button" class="btn-brutal" id="refreshBtn">Refresh Data</button>
+        </section>
+
+        <div class="vitals-grid">
+            <section class="card" style="background-color: var(--accent-sky);">
+                <h3>Registered Users</h3>
+                <p class="vital-value" id="statUsers">0</p>
+                <span class="vital-status normal">Patients &amp; Doctors</span>
+            </section>
+            <section class="card" style="background-color: var(--accent-mint);">
+                <h3>Vitals Records</h3>
+                <p class="vital-value" id="statVitals">0</p>
+                <span class="vital-status normal">Logged Readings</span>
+            </section>
+            <section class="card" style="background-color: var(--accent-coral);">
+                <h3>Critical Alerts</h3>
+                <p class="vital-value" id="statAlerts">0</p>
+                <span class="vital-status critical">Requires Attention</span>
+            </section>
+        </div>
+
+        <section>
+            <h2 style="text-transform:uppercase; font-weight:900; margin-bottom:1rem;">All Users &amp; Secret Keys</h2>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Room</th>
+                            <th>Secret Key (for Python Bridge)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="6">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 style="text-transform:uppercase; font-weight:900; margin-bottom:1rem;">Recent Vitals Telemetry</h2>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User Email</th>
+                            <th>Device</th>
+                            <th>Temp (°C)</th>
+                            <th>BPM</th>
+                            <th>SpO2 (%)</th>
+                            <th>Alert</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vitalsTableBody">
+                        <tr><td colspan="7">Loading telemetry...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2 style="text-transform:uppercase; font-weight:900; margin-bottom:1rem;">Doctor Queries &amp; Nurse Calls</h2>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Type</th>
+                            <th>Room / Email</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertsTableBody">
+                        <tr><td colspan="4">Loading alerts...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="../assets/js/api-client.js"></script>
+    <script>
+        (function () {
+            const token = sessionStorage.getItem("phms_admin_token");
+            if (!token) {
+                window.location.href = "admin.html";
+                return;
+            }
+
+            document.getElementById("adminEmailLabel").textContent =
+                sessionStorage.getItem("phms_admin_email") || "Admin";
+
+            function esc(val) {
+                return String(val ?? "").replace(/[&<>"']/g, (c) => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                }[c]));
+            }
+
+            async function loadAdminData() {
+                try {
+                    const data = await ApiClient.post("adminOverview", { token });
+                    document.getElementById("statUsers").textContent = data.counts?.users ?? 0;
+                    document.getElementById("statVitals").textContent = data.counts?.vitals ?? 0;
+                    document.getElementById("statAlerts").textContent = data.counts?.criticalAlerts ?? 0;
+
+                    const usersBody = document.getElementById("usersTableBody");
+                    const users = data.users || [];
+                    usersBody.innerHTML = users.length
+                        ? users.map((u) => {
+                            const isBlocked = u.status === "BLOCKED";
+                            return `<tr>
+                                <td>${esc(u.fullName)}</td>
+                                <td>${esc(u.email)}</td>
+                                <td>${esc(u.room)}</td>
+                                <td><code>${esc(u.apiKey)}</code></td>
+                                <td><span class="badge-alert ${isBlocked ? "critical" : ""}">${esc(u.status)}</span></td>
+                                <td>
+                                    <button class="mini-btn" data-copy="${esc(u.apiKey)}">Copy Key</button>
+                                    <button class="mini-btn warn" data-regen="${esc(u.email)}">New Key</button>
+                                    <button class="mini-btn warn" data-toggle="${esc(u.email)}" data-next="${isBlocked ? "ACTIVE" : "BLOCKED"}">${isBlocked ? "Unblock" : "Block"}</button>
+                                    <button class="mini-btn danger" data-del="${esc(u.email)}">Delete</button>
+                                </td>
+                            </tr>`;
+                        }).join("")
+                        : `<tr><td colspan="6">No registered users yet.</td></tr>`;
+
+                    const vitalsBody = document.getElementById("vitalsTableBody");
+                    const vitals = data.recentVitals || [];
+                    vitalsBody.innerHTML = vitals.length
+                        ? vitals.map((v) => {
+                            const isCrit = v.alert && v.alert !== "NORMAL";
+                            return `<tr>
+                                <td>${esc(v.timestamp)}</td>
+                                <td>${esc(v.userEmail)}</td>
+                                <td>${esc(v.device)}</td>
+                                <td>${esc(v.temp)}</td>
+                                <td>${esc(v.bpm)}</td>
+                                <td>${esc(v.spo2)}</td>
+                                <td><span class="badge-alert ${isCrit ? "critical" : ""}">${esc(v.alert || "NORMAL")}</span></td>
+                            </tr>`;
+                        }).join("")
+                        : `<tr><td colspan="7">No telemetry records yet.</td></tr>`;
+
+                    const alertsBody = document.getElementById("alertsTableBody");
+                    const queries = data.recentQueries || [];
+                    alertsBody.innerHTML = queries.length
+                        ? queries.map((q) => `<tr>
+                            <td>${esc(q.timestamp)}</td>
+                            <td>${esc(q.type)}</td>
+                            <td>${esc(q.room)} (${esc(q.email)})</td>
+                            <td>${esc(q.details)}</td>
+                        </tr>`).join("")
+                        : `<tr><td colspan="4">No queries or emergency calls yet.</td></tr>`;
+                } catch (err) {
+                    document.getElementById("usersTableBody").innerHTML =
+                        `<tr><td colspan="6">Unable to load data: ${esc(err.message)}</td></tr>`;
+                }
+            }
+
+            document.getElementById("usersTableBody").addEventListener("click", async (e) => {
+                const btn = e.target.closest("button");
+                if (!btn) return;
+
+                if (btn.dataset.copy) {
+                    navigator.clipboard.writeText(btn.dataset.copy);
+                    btn.textContent = "Copied!";
+                    setTimeout(() => { btn.textContent = "Copy Key"; }, 1000);
+                    return;
+                }
+                if (btn.dataset.regen) {
+                    await ApiClient.post("regenerateKey", { token, email: btn.dataset.regen });
+                    loadAdminData();
+                    return;
+                }
+                if (btn.dataset.toggle) {
+                    await ApiClient.post("adminUpdateUser", { token, email: btn.dataset.toggle, status: btn.dataset.next });
+                    loadAdminData();
+                    return;
+                }
+                if (btn.dataset.del && confirm(`Delete user ${btn.dataset.del}?`)) {
+                    await ApiClient.post("adminUpdateUser", { token, email: btn.dataset.del, operation: "delete" });
+                    loadAdminData();
+                }
+            });
+
+            document.getElementById("refreshBtn").addEventListener("click", loadAdminData);
+            document.getElementById("adminLogout").addEventListener("click", () => {
+                sessionStorage.removeItem("phms_admin_token");
+                sessionStorage.removeItem("phms_admin_email");
+            });
+
+            loadAdminData();
+        })();
+    </script>
+</body>
+</html>

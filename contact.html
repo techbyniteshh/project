@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Me | Patient Health Monitoring System</title>
+    <link rel="stylesheet" href="assets/styles/style.css">
+    <link rel="stylesheet" href="assets/styles/contact.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Patient Health Monitoring System Logo">
+                </a>
+            </div>
+            <ul class="links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Me</a></li>
+                <li><a href="contact.html" class="active">Contact Me</a></li>
+                <li><a href="logIN.html">Log In</a></li>
+                <li><a href="signup.html">Sign Up</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="contact-container">
+        <section class="contact-banner">
+            <h1>Contact Me</h1>
+            <p>Have a question about the Patient Health Monitoring System, IoT hardware, or want to collaborate? Send a message directly to my inbox.</p>
+        </section>
+
+        <div class="contact-grid">
+            <section class="contact-card">
+                <h2>Send Direct Email</h2>
+                <form id="contactForm" class="contact-form">
+                    <div>
+                        <label for="senderName">Your Name</label>
+                        <input type="text" id="senderName" placeholder="Enter your full name" required>
+                    </div>
+                    <div>
+                        <label for="senderEmail">Your Email</label>
+                        <input type="email" id="senderEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div>
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" placeholder="e.g., IoT Project / Hardware Inquiry" required>
+                    </div>
+                    <div>
+                        <label for="message">Message</label>
+                        <textarea id="message" rows="5" placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-send" id="sendBtn">Send Email</button>
+                    <p id="contactFeedback" class="form-feedback"></p>
+                </form>
+            </section>
+
+            <section class="contact-card socials-card">
+                <h2>Social &amp; Direct Links</h2>
+                <p style="font-weight:700;">Connect with <strong>Nitesh Chaurasiya (@techbyniteshh)</strong> on social media:</p>
+                <div class="social-stack">
+                    <a class="social-item" href="https://www.instagram.com/techbyniteshh/" target="_blank" rel="noopener noreferrer">
+                        <span>Instagram</span>
+                        <strong>@techbyniteshh &rarr;</strong>
+                    </a>
+                    <a class="social-item" href="https://www.youtube.com/@techbyniteshh" target="_blank" rel="noopener noreferrer">
+                        <span>YouTube</span>
+                        <strong>@techbyniteshh &rarr;</strong>
+                    </a>
+                    <a class="social-item" href="https://www.linkedin.com/in/techbyniteshh/" target="_blank" rel="noopener noreferrer">
+                        <span>LinkedIn</span>
+                        <strong>@techbyniteshh &rarr;</strong>
+                    </a>
+                    <a class="social-item" href="https://github.com/techbyniteshh" target="_blank" rel="noopener noreferrer">
+                        <span>GitHub</span>
+                        <strong>@techbyniteshh &rarr;</strong>
+                    </a>
+                    <a class="social-item" href="https://x.com/techbyniteshh" target="_blank" rel="noopener noreferrer">
+                        <span>X / Twitter</span>
+                        <strong>@techbyniteshh &rarr;</strong>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="showcase">
+            <h3>TECH BY NITESHH</h3>
+        </div>
+        <div class="ending">
+            <p>&copy; 2026 Tech by Nitesh. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/api-client.js"></script>
+    <script src="assets/js/inspection-guard.js"></script>
+    <script>
+        document.getElementById("contactForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const feedback = document.getElementById("contactFeedback");
+            const sendBtn = document.getElementById("sendBtn");
+
+            const name = document.getElementById("senderName").value.trim();
+            const email = document.getElementById("senderEmail").value.trim();
+            const subject = document.getElementById("subject").value.trim();
+            const message = document.getElementById("message").value.trim();
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = "SENDING...";
+            feedback.textContent = "";
+
+            try {
+                await ApiClient.post("contactEmail", { name, email, subject, message });
+                feedback.style.color = "#0a0a0a";
+                feedback.textContent = "Message sent directly to my email! Thank you.";
+                e.target.reset();
+            } catch (err) {
+                feedback.style.color = "#d90429";
+                feedback.textContent = "Could not send message: " + err.message;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Send Email";
+            }
+        });
+    </script>
+</body>
+</html>

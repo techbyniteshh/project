@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Patient Health Monitoring System</title>
+    <link rel="stylesheet" href="../assets/styles/style.css">
+    <link rel="stylesheet" href="../assets/styles/profile.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="../index.html">
+                    <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Patient Health Monitoring System Logo">
+                </a>
+            </div>
+            <ul class="links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../logIN.html">Patient Login</a></li>
+                <li><a href="admin.html" class="active">Admin Portal</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="profile-container" style="max-width: 560px;">
+        <section class="profile-banner" style="background-color: var(--accent-coral);">
+            <div>
+                <h1>Admin Access</h1>
+                <p>Verified against server <code>.env</code> or Apps Script Properties</p>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h2>Administrator Sign In</h2>
+            <form id="adminLoginForm" class="profile-form">
+                <div class="field">
+                    <label for="adminEmail">Admin Email</label>
+                    <input type="email" id="adminEmail" placeholder="admin@hospital.local" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="adminPassword">Admin Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter admin password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-brutal coral">Unlock Admin Panel</button>
+                <p id="adminFeedback" class="status-msg" style="color:#d90429;"></p>
+            </form>
+        </section>
+    </main>
+
+    <script src="../assets/js/api-client.js"></script>
+    <script src="../assets/js/inspection-guard.js"></script>
+    <script>
+        document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const feedback = document.getElementById("adminFeedback");
+            feedback.textContent = "";
+
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value;
+
+            try {
+                const res = await ApiClient.post("adminLogin", { email, password });
+                sessionStorage.setItem("phms_admin_token", res.token || "verified");
+                sessionStorage.setItem("phms_admin_email", email);
+                window.location.href = "admin-dashboard.html";
+            } catch (err) {
+                feedback.textContent = err.message || "Invalid admin credentials.";
+            }
+        });
+    </script>
+</body>
+</html>

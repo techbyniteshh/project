@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log IN | Patient Health Monitoring System</title>
+    <link rel="stylesheet" href="assets/styles/signup.css">
+</head>
+
+<body>
+    <main>
+        <section class="auth-section">
+            <div class="left-display-image">
+                <img src="https://tiimg.tistatic.com/fp/1/008/308/25-x-20-x-20-cm-12-watt-plastic-body-heart-rate-lcd-monitor-for-hospital-860.jpg" alt="Healthcare monitoring illustration">
+            </div>
+            <div class="signup-form">
+                <h1>Login to dashboard</h1>
+                <form id="loginForm">
+                    <label for="Mail">E-Mail:</label>
+                    <input type="email" name="Mail" id="Mail" placeholder="Enter email address" autocomplete="email"
+                        required>
+
+                    <label for="Password">Password:</label>
+                    <input type="password" name="Password" id="Password"
+                        placeholder="Enter your password" minlength="8" autocomplete="current-password"
+                        required>
+
+                    <p id="loginFeedback" style="font-weight:700; color:#d90429;"></p>
+                    <button type="submit">LOGIN</button>
+                </form>
+                <p style="margin-top:1rem; font-weight:700;">
+                    New here? <a href="signup.html" style="text-decoration:underline;">Create Account</a> &bull;
+                    <a href="Admin/admin.html" style="text-decoration:underline;">Admin Login</a>
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="assets/js/captcha.js"></script>
+    <script src="assets/js/api-client.js"></script>
+    <script src="assets/js/inspection-guard.js"></script>
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const feedback = document.getElementById("loginFeedback");
+            feedback.textContent = "";
+
+            const email = document.getElementById("Mail").value.trim();
+            const password = document.getElementById("Password").value;
+
+            try {
+                const res = await ApiClient.post("login", { email, password });
+                const user = (res && res.user) || { email, role: "patient", room: "Room 104" };
+                localStorage.setItem("phms_user", JSON.stringify(user));
+                window.location.href = user.role === "admin" ? "Admin/admin-dashboard.html" : "dashboard.html";
+            } catch (err) {
+                feedback.textContent = err.message || "Login failed. Check your credentials or backend URL.";
+            }
+        });
+    </script>
+</body>
+
+</html>
